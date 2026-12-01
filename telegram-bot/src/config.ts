@@ -7,11 +7,25 @@ if (!token) {
 
 export const config = {
   botToken: token,
-  botUsername: (process.env.TELEGRAM_BOT_USERNAME || "lingo_bridge_spin_bot").replace(/^@/, ""),
-  appUrl: (process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, ""),
+  botUsername: (
+    process.env.TELEGRAM_BOT_USERNAME ||
+    process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ||
+    "lingo_bridge_spin_bot"
+  ).replace(/^@/, ""),
+  appUrl: (
+    process.env.APP_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "http://localhost:3000"
+  ).replace(/\/+$/, ""),
   pollNotificationsMs: Math.max(2000, Number(process.env.POLL_NOTIFICATIONS_MS || "5000")),
-  supportPhone: process.env.SUPPORT_PHONE || "+998 90 123 45 67",
-  supportTelegram: process.env.SUPPORT_TELEGRAM || "https://t.me/lingobridge_admin",
+  supportPhone:
+    process.env.SUPPORT_PHONE ||
+    process.env.NEXT_PUBLIC_SUPPORT_PHONE ||
+    "+998 90 123 45 67",
+  supportTelegram:
+    process.env.SUPPORT_TELEGRAM ||
+    process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM ||
+    "https://t.me/lingobridge_admin",
 };
 
 /**

@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding Lingo Bridge database...");
+  console.log("Seeding Lingo Bridge database (idempotent)...");
 
   const servicesData = [
     {
@@ -57,39 +57,42 @@ async function main() {
     },
   ];
 
-  for (const service of servicesData) {
-    await prisma.service.upsert({
-      where: { slug: service.slug },
-      update: {
-        nameUz: service.nameUz,
-        nameRu: service.nameRu,
-        nameEn: service.nameEn,
-        descriptionUz: service.descriptionUz,
-        descriptionRu: service.descriptionRu,
-        descriptionEn: service.descriptionEn,
-        price: service.price,
-        pricingType: service.pricingType,
-        sortOrder: service.sortOrder,
-      },
-      create: service,
-    });
+  // Seed default services only if catalog is empty (never overwrite admin edits on restart)
+  const existingServicesCount = await prisma.service.count();
+  if (existingServicesCount === 0) {
+    for (const service of servicesData) {
+      await prisma.service.upsert({
+        where: { slug: service.slug },
+        update: {},
+        create: service,
+      });
+    }
+    console.log(`Seeded ${servicesData.length} initial services.`);
   }
 
-  const adminPasswordHash = await bcrypt.hash("LingoB2026!", 10);
-  await prisma.user.upsert({
-    where: { phone: "+998900000000" },
-    update: { role: Role.ADMIN, username: "admin", passwordHash: adminPasswordHash },
-    create: {
-      username: "admin",
-      phone: "+998900000000",
-      firstName: "Lingo Bridge",
-      lastName: "Admin",
-      passwordHash: adminPasswordHash,
-      role: Role.ADMIN,
-      language: Language.UZ,
-    },
-  });
+  // Create initial ADMIN account only if no ADMIN user exists yet (never reset password on restart)
+  const existingAdmin = await prisma.user.findFirst({ where: { role: Role.ADMIN } });
+  if (!existingAdmin) {
+    const adminUsername = (process.env.ADMIN_INITIAL_USERNAME || "admin").trim().toLowerCase();
+    const adminPhone = (process.env.ADMIN_INITIAL_PHONE || "+998900000000").replace(/\s+/g, "");
+    const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || "LingoB2026!";
+    const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
 
+    await prisma.user.create({
+      data: {
+        username: adminUsername,
+        phone: adminPhone,
+        firstName: "Lingo Bridge",
+        lastName: "Admin",
+        passwordHash: adminPasswordHash,
+        role: Role.ADMIN,
+        language: Language.UZ,
+      },
+    });
+    console.log(`Created initial admin account: ${adminUsername} (${adminPhone})`);
+  }
+
+  // Seed missing AppSetting defaults without overwriting admin-edited values
   const defaultSettings: Array<[string, string]> = [
     ["PAYMENT_CARD_NUMBER", process.env.PAYMENT_CARD_NUMBER || "8600 0000 0000 0000"],
     ["PAYMENT_CARD_HOLDER", process.env.PAYMENT_CARD_HOLDER || "LINGO BRIDGE MCHJ"],
@@ -98,7 +101,11 @@ async function main() {
     ["SUPPORT_TELEGRAM", process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM || "https://t.me/lingobridge_admin"],
     [
       "TELEGRAM_BOT_USERNAME",
-      (process.env.TELEGRAM_BOT_USERNAME || "lingo_bridge_spin_bot").replace(/^@/, ""),
+      (
+        process.env.TELEGRAM_BOT_USERNAME ||
+        process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ||
+        "lingo_bridge_spin_bot"
+      ).replace(/^@/, ""),
     ],
   ];
 
@@ -111,7 +118,6 @@ async function main() {
   }
 
   console.log("Seed completed successfully!");
-  console.log("Default Admin: admin / LingoB2026!");
 }
 
 main()

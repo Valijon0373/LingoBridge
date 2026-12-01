@@ -71,28 +71,39 @@ const DEFAULT_DB_SETTINGS: Record<string, string> = {
 };
 
 export async function getAppSettingsMap(keys: string[]): Promise<Map<string, string>> {
-  const rows = await prisma.appSetting.findMany({
-    where: { key: { in: keys } },
-  });
-  const map = new Map(rows.map((r) => [r.key, r.value]));
+  try {
+    const rows = await prisma.appSetting.findMany({
+      where: { key: { in: keys } },
+    });
+    const map = new Map(rows.map((r) => [r.key, r.value]));
 
-  // Persist initial defaults to DB if any key is missing so DB is the single source of truth
-  const missingKeys = keys.filter((k) => !map.has(k) && DEFAULT_DB_SETTINGS[k]);
-  if (missingKeys.length > 0) {
-    await Promise.all(
-      missingKeys.map(async (key) => {
-        const value = DEFAULT_DB_SETTINGS[key];
-        await prisma.appSetting.upsert({
-          where: { key },
-          update: {},
-          create: { key, value },
-        });
-        map.set(key, value);
-      })
-    );
+    // Persist initial defaults to DB if any key is missing so DB is the single source of truth
+    const missingKeys = keys.filter((k) => !map.has(k) && DEFAULT_DB_SETTINGS[k]);
+    if (missingKeys.length > 0) {
+      await Promise.all(
+        missingKeys.map(async (key) => {
+          const value = DEFAULT_DB_SETTINGS[key];
+          await prisma.appSetting.upsert({
+            where: { key },
+            update: {},
+            create: { key, value },
+          });
+          map.set(key, value);
+        })
+      );
+    }
+
+    return map;
+  } catch {
+    // Allow static Next.js build step (e.g. /_not-found) to succeed when DB is offline at build time
+    const map = new Map<string, string>();
+    for (const key of keys) {
+      if (DEFAULT_DB_SETTINGS[key]) {
+        map.set(key, DEFAULT_DB_SETTINGS[key]);
+      }
+    }
+    return map;
   }
-
-  return map;
 }
 
 export async function getPublicSettings(): Promise<PublicPlatformSettings> {

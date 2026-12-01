@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.local
+.env.*.local
+telegram-bot/.env
+storage
+*.log
+tsconfig.tsbuildinfo
+npm-debug.log*
+.DS_Store
+README.md
+DEPLOY.md

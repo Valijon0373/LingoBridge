@@ -489,6 +489,14 @@ async function sendLanguagePicker(chatId: string) {
 }
 
 async function sendHelpMessage(chatId: string, lang: Language) {
+  const rows = await prisma.appSetting.findMany({
+    where: { key: { in: ["SUPPORT_PHONE", "SUPPORT_TELEGRAM", "TELEGRAM_BOT_USERNAME"] } },
+  });
+  const map = new Map(rows.map((r) => [r.key, r.value]));
+  const supportPhone = map.get("SUPPORT_PHONE") || config.supportPhone;
+  const supportTelegram = map.get("SUPPORT_TELEGRAM") || config.supportTelegram;
+  const botUsername = (map.get("TELEGRAM_BOT_USERNAME") || config.botUsername).replace(/^@/, "");
+
   const title =
     lang === "RU"
       ? "ℹ️ <b>Помощь и контакты — Lingo Bridge</b>"
@@ -499,10 +507,10 @@ async function sendHelpMessage(chatId: string, lang: Language) {
   const text = [
     title,
     ``,
-    `📞 Telefon: ${escapeHtml(config.supportPhone)}`,
-    `💬 Admin: ${escapeHtml(config.supportTelegram)}`,
+    `📞 Telefon: ${escapeHtml(supportPhone)}`,
+    `💬 Admin: ${escapeHtml(supportTelegram)}`,
     `🌐 Sayt: ${config.appUrl}`,
-    `🤖 Bot: @${config.botUsername}`,
+    `🤖 Bot: @${escapeHtml(botUsername)}`,
   ].join("\n");
 
   await sendMessage(chatId, text);

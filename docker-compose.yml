@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lingobridge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lingobridge}
+      POSTGRES_USER: ${POSTGRES_USER:-lingobridge_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_DB_PASSWORD_2026}
+      TZ: Asia/Tashkent
+    volumes:
+      - lingobridge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-lingobridge_user} -d ${POSTGRES_DB:-lingobridge}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - lingobridge-net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lingobridge-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lingobridge_user}:${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_DB_PASSWORD_2026}@postgres:5432/${POSTGRES_DB:-lingobridge}?schema=public
+    ports:
+      - "${APP_BIND_HOST:-0.0.0.0}:${APP_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - lingobridge-net
+
+  bot:
+    build:
+      context: .
+      dockerfile: telegram-bot/Dockerfile
+    container_name: lingobridge-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lingobridge_user}:${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_DB_PASSWORD_2026}@postgres:5432/${POSTGRES_DB:-lingobridge}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    networks:
+      - lingobridge-net
+
+volumes:
+  lingobridge_pgdata:
+    driver: local
+
+networks:
+  lingobridge-net:
+    driver: bridge
