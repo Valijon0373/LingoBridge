@@ -2,15 +2,15 @@
 #
 # VDS serverda faollashtirish:
 #   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/lingobridge
-#   sudo nano /etc/nginx/sites-available/lingobridge   # yourdomain.uz ni almashtiring
+#   sudo nano /etc/nginx/sites-available/lingobridge   # tarjimon.urspi.uz (allaqachon to'g'ri)
 #   sudo ln -s /etc/nginx/sites-available/lingobridge /etc/nginx/sites-enabled/
 #   sudo nginx -t && sudo systemctl reload nginx
-#   sudo certbot --nginx -d yourdomain.uz -d www.yourdomain.uz
+#   sudo certbot --nginx -d tarjimon.urspi.uz
 
 server {
     listen 80;
     listen [::]:80;
-    server_name yourdomain.uz www.yourdomain.uz;
+    server_name tarjimon.urspi.uz;
 
     # 25 MB gacha PDF/DOCX hujjat va cheklar yuklash uchun
     client_max_body_size 30M;

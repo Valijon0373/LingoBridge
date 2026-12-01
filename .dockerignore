@@ -1,11 +1,12 @@
 node_modules
+**/node_modules
 .next
 .git
 .gitignore
 .env
+**/.env
 .env.local
 .env.*.local
-telegram-bot/.env
 storage
 *.log
 tsconfig.tsbuildinfo

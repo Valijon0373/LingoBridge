@@ -34,7 +34,7 @@ nano .env
 ```
 
 `.env` faylida albatta o‘zgartiring:
-- `NEXT_PUBLIC_APP_URL` — domeningiz (`https://yourdomain.uz`) yoki VDS IP (`http://YOUR_VDS_IP:3000`)
+- `NEXT_PUBLIC_APP_URL` — domeningiz (`https://tarjimon.urspi.uz`) yoki VDS IP (`http://YOUR_VDS_IP:3000`)
 - `POSTGRES_PASSWORD` — kuchli baza paroli
 - `JWT_SECRET` — `openssl rand -hex 32` bilan yaratilgan 64 belgili kalit
 - `ADMIN_INITIAL_USERNAME` va `ADMIN_INITIAL_PASSWORD` — admin login va paroli
@@ -72,12 +72,12 @@ curl http://127.0.0.1:3000/api/health
 ```bash
 sudo apt install -y nginx certbot python3-certbot-nginx
 sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/lingobridge
-sudo nano /etc/nginx/sites-available/lingobridge   # yourdomain.uz ni o'zgartiring
+sudo nano /etc/nginx/sites-available/lingobridge   # tarjimon.urspi.uz (allaqachon to'g'ri)
 sudo ln -s /etc/nginx/sites-available/lingobridge /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 
 # Bepul Let's Encrypt SSL sertifikat olish
-sudo certbot --nginx -d yourdomain.uz -d www.yourdomain.uz
+sudo certbot --nginx -d tarjimon.urspi.uz
 ```
 
 ---

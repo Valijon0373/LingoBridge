@@ -27,6 +27,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # Build vaqtida kodga yoziladi. O'zgartirsangiz: docker compose up -d --build web
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?.env da NEXT_PUBLIC_APP_URL ni yozing}
+        NEXT_PUBLIC_SUPPORT_PHONE: ${NEXT_PUBLIC_SUPPORT_PHONE:-+998 90 123 45 67}
+        NEXT_PUBLIC_SUPPORT_TELEGRAM: ${NEXT_PUBLIC_SUPPORT_TELEGRAM:-https://t.me/lingobridge_admin}
+        NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${NEXT_PUBLIC_TELEGRAM_BOT_USERNAME:-lingo_bridge_spin_bot}
     container_name: lingobridge-web
     restart: unless-stopped
     env_file:
